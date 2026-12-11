@@ -74,6 +74,13 @@ export default function RootLayout({
       lang="en"
       className={`${geist.variable} ${interTight.variable}`}
     >
+      {/* Google Ads tag, in <head> where Google asks for it. It is in every
+          page's HTML but loads only on public pages: the script checks the
+          path, GPC and time zone itself. What it does is published on
+          /privacy and /cookies (src/content/legal.ts). */}
+      <head>
+        <GoogleAdsTag />
+      </head>
       <body>
         <OrganizationJsonLd />
         <WebSiteJsonLd />
@@ -92,9 +99,6 @@ export default function RootLayout({
         {/* Footer is identical on every page, so it is global. The
             homepage no longer renders its own copy. */}
         <Footer />
-        {/* Public pages only; what it does is published on /privacy and
-            /cookies (src/content/legal.ts). */}
-        <GoogleAdsTag />
       </body>
     </html>
   );

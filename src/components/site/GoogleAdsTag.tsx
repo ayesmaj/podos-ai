@@ -1,29 +1,32 @@
-"use client";
-
 /**
- * GoogleAdsTag — the Google Ads tag (gtag.js), on public marketing pages only.
+ * GoogleAdsTag — the Google Ads tag (gtag.js), on public pages only.
+ *
+ * A plain inline <script> in the root layout's <head>, the form and place the
+ * Google Ads install dialog gives (gtag/js + config; Google's newer default
+ * snippet loads gtm.js without config instead, and both are supported). It
+ * runs while the HTML is parsed, before React and the 3D homepage load, so
+ * short visits and ad-click IDs are measured, and the tag ID is in the page
+ * source. next/script does neither: afterInteractive injects the tag after
+ * hydration, and in the App Router beforeInteractive ships inline code as data
+ * that Next's runtime runs later.
+ * Google's tag status counts real page loads and lags up to a day. A campaign
+ * flagged "missing a Google tag" often just has no conversions in 28 days.
  *
  * What it does is published on /privacy and /cookies, which both read
  * src/content/legal.ts. Change that file FIRST if you change this one, or a
- * legal page starts saying something false.
- *
- *   - Private surfaces (admin, ops, client estimates and proposals) never load
- *     it: their URLs carry private ids that must not reach Google. Same list as
- *     the site chrome (isChromeless).
- *   - A browser that sends Global Privacy Control (the California opt-out
- *     signal) never loads it, so nothing at all goes to Google.
- *   - A browser whose time zone is in the EEA, the UK or Switzerland (Europe/*
- *     plus the EU zones outside it) never loads it either, so its IP address is
- *     not sent to Google (the same reason the fonts are self-hosted).
- *   - Consent Mode v2 backs the time-zone check up with Google's own IP
- *     geolocation: ad cookies default to denied in the EEA, the UK and
- *     Switzerland. There is no consent banner, so they stay denied there.
- *   - window.gtag is left in place for conversion events (e.g. a form submit).
+ * legal page starts saying something false. It loads nothing:
+ *   - on private surfaces (admin, ops, client estimates and proposals), whose
+ *     URLs carry private ids. Same prefixes as the site chrome, matched like
+ *     isChromeless against location.pathname, once per full page load;
+ *   - in a browser that sends Global Privacy Control (the California opt-out);
+ *   - on a device whose time zone is in the EEA, the UK or Switzerland
+ *     (Europe/* plus the EU zones outside it), so its IP never reaches Google.
+ * Consent Mode v2 backs the time-zone check up with Google's IP geolocation:
+ * ad cookies default to denied in the EEA, the UK and Switzerland, and with no
+ * consent banner they stay denied. window.gtag stays for conversion events.
  */
 
-import Script from "next/script";
-import { usePathname } from "next/navigation";
-import { isChromeless } from "@/lib/site/chromeless";
+import { CHROMELESS_PREFIXES } from "@/lib/site/chromeless";
 
 const GOOGLE_ADS_ID = "AW-18408920292";
 
@@ -35,10 +38,11 @@ const OPT_IN_REGIONS = [
   "RE", "GP", "MQ", "GF", "YT", "MF", "AX",
 ];
 
-// Google's own snippet, plus the consent defaults it needs before `config`, and the
-// GPC and time-zone gates. The pasted snippet loaded gtm.js and had no `config`
-// line, so it would never have sent anything.
+// The Ads install dialog's snippet, plus the consent defaults it needs before `config`, and the
+// private-path, GPC and time-zone gates. ES5 on purpose: it runs before any bundle.
 const INIT = `(function () {
+  var path = location.pathname, priv = ${JSON.stringify(CHROMELESS_PREFIXES)};
+  for (var i = 0; i < priv.length; i++) if (path.indexOf(priv[i]) === 0) return;
   if (navigator.globalPrivacyControl === true) return;
   var tz = "";
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
@@ -57,12 +61,7 @@ const INIT = `(function () {
   document.head.appendChild(s);
 })();`;
 
+/** Render inside the root layout's <head>. A Server Component: the script is in the HTML itself. */
 export default function GoogleAdsTag() {
-  const pathname = usePathname();
-  if (isChromeless(pathname)) return null;
-  return (
-    <Script id="google-ads-tag" strategy="afterInteractive">
-      {INIT}
-    </Script>
-  );
+  return <script id="google-ads-tag" dangerouslySetInnerHTML={{ __html: INIT }} />;
 }
