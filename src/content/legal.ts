@@ -5,12 +5,23 @@
  * code that actually runs, so the published policies describe real
  * behaviour rather than a template:
  *
- *   - src/app/api/investor-interest/route.ts  (the only visitor-facing
- *     form; fields, storage, and the two email paths)
- *   - src/app/admin/**                        (staff cookie, not visitors)
- *   - src/lib/configurator/usePricingOverride.ts (localStorage key)
+ *   - src/app/api/investor-interest/route.ts  (the public enquiry form;
+ *     fields, storage, and the two email paths)
+ *   - src/lib/proposals/access.ts, src/app/e/**, src/app/client/**
+ *     (the invite-only proposal portal: emailed one-time code, 7-day
+ *     session cookie, view records, comments, choices, signature)
+ *   - src/app/ops/**, src/lib/estimates/admin.ts, src/lib/ops/result.ts
+ *     (staff cookies)
  *   - src/app/layout.tsx                      (next/font self-hosts, so
  *     no Google Fonts request leaves the visitor's browser)
+ *   - src/components/site/PodosRack3D.tsx     (drei's "warehouse" preset
+ *     fetches its lighting file from raw.githack.com)
+ *   - src/components/site/GoogleAdsTag.tsx    (the one ad tag: public pages
+ *     only; never loaded under Global Privacy Control or on an EEA/UK/CH time
+ *     zone; ad cookies denied by Google's geolocation in the EEA/UK/CH)
+ *
+ * The Google Ads account matters too: turning on "enhanced conversions" there
+ * makes the Google tag read form fields, which the rows below say it never does.
  *
  * If any of those change, update this file FIRST — the three pages read
  * from it, so a code change that is not reflected here becomes a false
@@ -20,7 +31,14 @@
  * of system behaviour. It has not been reviewed by counsel.
  */
 
-/** Date the policies were last checked against the code. */
+/** Date /privacy and /cookies were last checked against the code. */
+export const POLICY_UPDATED = "2026-12-09";
+
+/**
+ * Date /terms last changed — /terms only. It stays apart from POLICY_UPDATED
+ * because the terms did not change when the privacy and cookie policies did
+ * (and touching terms/page.tsx would move its sitemap lastmod for nothing).
+ */
 export const LEGAL_UPDATED = "2026-09-01";
 
 export const LEGAL_ENTITY = "PODOS AI";
@@ -49,24 +67,39 @@ export const PROCESSORS: {
 }[] = [
   {
     name: "Supabase",
-    role: "Database that stores submitted enquiries",
-    data: "Every field listed above, plus the submission timestamp.",
+    role: "Database that stores enquiries and the proposal portal's records",
+    data: "Every enquiry field listed above, plus the submission timestamp. For invited clients: the verified email address, session and view records (times, browser type, referring page), the comments, choices and signature they submit, and the IP address used to request or enter an access code, kept to rate-limit those requests.",
   },
   {
     name: "FormSubmit / Resend",
-    role: "Email delivery of the notification to our inbox",
-    data: "The same fields, in the body of a notification email.",
+    role: "Email delivery: enquiry notifications to our inbox, and one-time access codes to invited clients",
+    data: "The enquiry fields, in the body of a notification email; or an invited client's email address and access code.",
   },
   {
     name: "Vercel",
     role: "Hosting and content delivery",
     data: "Standard server request data — IP address, user agent, requested URL — as any web host receives.",
   },
+  {
+    name: "Google (Google Ads)",
+    role: "Measures how our Google ads perform and adds visitors to our remarketing lists, so Google can show them our ads on other sites and apps. Google also uses this data under its own privacy policy.",
+    data: "Collected directly from your browser by the Google Ads tag when it runs on a public page: the page address, its title and the page you came from; your IP address; browser and device details (browser version, device model, operating-system version, screen size); ad-click identifiers; and the Google ad cookies listed on the cookie policy. Never anything you type into the enquiry form or the proposal portal.",
+  },
+  {
+    name: "raw.githack.com",
+    role: "Free file CDN that serves the lighting file for the 3D pod model on the homepage",
+    data: "Your IP address, browser details and this site's address, as part of the file request your browser makes.",
+  },
 ];
 
+/** Where the Google Ads tag's cookies can be set (src/components/site/GoogleAdsTag.tsx). */
+const GOOGLE_ADS_SCOPE =
+  "Public pages, for visitors outside the EEA, the UK and Switzerland whose browser does not send Global Privacy Control";
+
 /**
- * Browser storage actually used. Deliberately short: there is no
- * analytics, advertising, or third-party tracking on this site.
+ * Browser storage actually used: the Google Ads tag's items on public pages,
+ * then the proposal portal's and the staff pages' own. There is no analytics
+ * product on this site.
  */
 export const STORAGE_ITEMS: {
   name: string;
@@ -75,27 +108,62 @@ export const STORAGE_ITEMS: {
   purpose: string;
 }[] = [
   {
-    name: "podos:pricing-preview",
-    kind: "localStorage",
-    scope: "Staff only (/admin/pricing)",
-    purpose:
-      "Holds a draft price book while a staff member previews the estimator. Never leaves the browser it was set in and is not read by any server.",
+    name: "_gcl_au",
+    kind: "Cookie on this site, about 90 days",
+    scope: GOOGLE_ADS_SCOPE,
+    purpose: "Set by the Google Ads tag. Holds a random ID that Google uses to measure our ads and to add this browser to our remarketing lists.",
   },
   {
-    name: "Admin session value",
-    kind: "Cookie",
-    scope: "Staff only (/admin)",
+    name: "_gcl_aw and other _gcl_ cookies",
+    kind: "Cookies on this site, about 90 days",
+    scope: GOOGLE_ADS_SCOPE,
+    purpose: "Set when you arrive from one of our Google ads. They hold that ad click's identifiers, so Google can tell which ad brought you.",
+  },
+  {
+    name: "_gcl_ls",
+    kind: "localStorage on this site, about 90 days",
+    scope: GOOGLE_ADS_SCOPE,
+    purpose: "Written by the Google Ads tag for the same ad measurement: counters for its own requests and an ID that links ad clicks across Google's ad domains.",
+  },
+  {
+    name: "Google's ad cookies",
+    kind: "Cookies on Google's own domains (google.com, doubleclick.net, googleadservices.com), such as IDE, NID, DSID, test_cookie and ar_debug",
+    scope: GOOGLE_ADS_SCOPE,
     purpose:
-      "Gates the internal admin pages. Never set for ordinary visitors browsing the public site.",
+      "Google reads and sets these to measure our ads and to show them to people who visited this site. Google lists them and their lifetimes at business.safety.google/adscookies, and you can manage them at myadcenter.google.com.",
+  },
+  {
+    name: "podos_proposal_session",
+    kind: "Cookie, 7 days",
+    scope: "Invited clients only (proposal links)",
+    purpose: "Keeps you signed in to a proposal you were invited to, after you verify your email address.",
+  },
+  {
+    name: "podos:wsp:<proposal id>",
+    kind: "localStorage",
+    scope: "Invited clients only (proposal configurator)",
+    purpose: "A copy of your configurator choices so they survive a reload. The copy on our server is the record.",
+  },
+  {
+    name: "podos_admin_session",
+    kind: "Cookie, 12 hours",
+    scope: "Staff only (/ops)",
+    purpose: "Keeps staff signed in to the internal pages.",
+  },
+  {
+    name: "podos_admin_result, podos_asset_result, podos_release, podos_new_invite",
+    kind: "Cookies, 5 to 10 minutes",
+    scope: "Staff only (/ops)",
+    purpose: "Show a staff member the result of an action once, then expire.",
   },
 ];
 
 /** Stated plainly so the pages and the product cannot disagree. */
 export const NOT_TRUE_OF_THIS_SITE = [
-  "No analytics product runs on this site — no Google Analytics, Tag Manager, Plausible, PostHog, Segment, or similar.",
-  "No advertising or retargeting pixels are present.",
-  "No third-party cookies are set, and no cookie banner is shown because none is required for what the site does.",
+  "No analytics product runs on this site — no Google Analytics, Plausible, PostHog, Segment, or similar.",
+  "The Google Ads tag is the only advertising tag. There are no social-media pixels (Meta, LinkedIn, X, TikTok).",
+  "No ad cookies are set for visitors in the EEA, the UK or Switzerland, and the Google Ads tag never loads in a browser that sends Global Privacy Control, so no cookie banner is shown.",
   "Fonts are self-hosted and served from this domain, so viewing a page makes no request to Google Fonts.",
-  "We do not sell, rent, or share personal information with anyone for their own marketing.",
-  "No account system exists, so there is nothing to log into and no profile is built about you.",
+  "Nothing you type into the enquiry form or the proposal portal is given to Google or any other advertiser, and we never sell or rent it.",
+  "There are no public accounts: only clients we invite to a proposal (with an emailed code) and our staff sign in. We keep no profile of public visitors ourselves; Google keeps remarketing lists of visitors for our ads.",
 ];

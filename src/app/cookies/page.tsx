@@ -1,10 +1,10 @@
 /**
  * /cookies — cookie and browser-storage policy.
  *
- * The honest answer is short: this site sets no cookies for ordinary
- * visitors. Rather than pad it into a template, the page says so and
- * then lists the two staff-only items that do exist, so the claim can be
- * checked rather than trusted.
+ * The public pages run one ad tag (Google Ads, src/components/site/
+ * GoogleAdsTag.tsx) and nothing else that stores data on a visitor's
+ * device. Rather than pad it into a template, the page says so and lists
+ * every item, so the claim can be checked rather than trusted.
  *
  * Written by the engineering team; NOT reviewed by counsel.
  */
@@ -22,7 +22,7 @@ import {
   RelatedRail,
 } from "@/components/seo/sections";
 import {
-  LEGAL_UPDATED,
+  POLICY_UPDATED,
   LEGAL_ENTITY,
   LEGAL_CONTACT,
   STORAGE_ITEMS,
@@ -32,7 +32,7 @@ import {
 const PATH = "/cookies";
 const TITLE = "Cookie Policy | PODOS AI";
 const DESCRIPTION =
-  "PODOS AI sets no cookies for ordinary visitors and runs no analytics or advertising trackers. What little browser storage exists is listed here.";
+  "On public pages the only cookies are Google ad cookies, and none in the EEA, the UK or Switzerland or under Global Privacy Control. Every item is listed here.";
 
 export const metadata = buildMetadata({ title: TITLE, description: DESCRIPTION, path: PATH });
 
@@ -45,9 +45,9 @@ export default function CookiesPage() {
         code="LEGAL"
         category="Cookie policy"
         field="blueprint"
-        title="This site sets no cookies for"
-        accent="ordinary visitors"
-        lede="There is no consent banner because there is nothing to consent to. This page lists the only browser storage that exists, both of which are staff-only, so you can verify the claim instead of taking our word for it."
+        title="On public pages, the only cookies are"
+        accent="Google ad cookies"
+        lede="The public pages load one ad script, the Google Ads tag, which stores cookies to measure our ads and build remarketing lists. Its cookies stay off for visitors in the EEA, the UK and Switzerland, and it never loads in a browser that sends Global Privacy Control, which is why there is no consent banner. Every item, including those for invited clients and staff, is listed below."
         crumbs={
           <Breadcrumbs
             crumbs={[
@@ -57,9 +57,9 @@ export default function CookiesPage() {
           />
         }
         stats={[
-          { value: "0", label: "Cookies set for visitors" },
-          { value: "0", label: "Third-party trackers" },
-          { value: "2", label: "Staff-only storage items" },
+          { value: "1", label: "Ad tag (Google Ads)" },
+          { value: "0", label: "Analytics products" },
+          { value: "7", label: "Items for clients and staff only" },
         ]}
       />
 
@@ -71,10 +71,13 @@ export default function CookiesPage() {
             <p className="eyebrow">Verify it yourself</p>
             <p style={{ marginTop: "1rem", fontSize: "0.9rem", lineHeight: 1.65, color: "var(--ink-dim)" }}>
               Open your browser&apos;s developer tools, go to the Application or Storage tab, and
-              look at Cookies for this domain while browsing any public page. It should be empty.
+              look at Cookies and Local Storage for this domain while browsing any public page. You
+              should see _gcl_au (plus other _gcl_ cookies if you came from one of our ads) and
+              _gcl_ls, and nothing at all if you are in the EEA, the UK or Switzerland or your
+              browser sends Global Privacy Control.
             </p>
             <p className="eyebrow" style={{ marginTop: "2rem" }}>
-              Last updated {LEGAL_UPDATED}
+              Last updated {POLICY_UPDATED}
             </p>
           </div>
         }
@@ -82,16 +85,20 @@ export default function CookiesPage() {
         <SectionHead eyebrow="Summary" title="Why there is no cookie banner" />
         <div style={{ marginTop: "1.5rem" }}>
           <p>
-            Consent banners exist because most sites load analytics, advertising, and social
-            trackers that read and write cookies on a visitor&apos;s device. This site loads none of
-            them. Reading any public page here sets nothing on your device, so there is no consent
-            to collect and no preference to remember.
+            Consent banners exist because the law in some places, the EEA, the UK and Switzerland
+            in particular, requires opt-in consent before ad cookies are set. This site does not
+            ask, so visitors there get no ad cookies at all. If their device uses a time zone there,
+            the Google Ads tag does not load. If it does not, the tag loads without cookies, and
+            Google still receives the page address, the page they came from, their browser details
+            and, as with any web request, their IP address. A browser that sends Global Privacy
+            Control never loads the tag, wherever it is. Most other visitors get the Google Ads tag
+            and its cookies, which you can turn off at any time, as described below.
           </p>
           <p>
             Fonts are self-hosted and served from this domain rather than fetched from Google Fonts,
-            so even loading the typography makes no request to a third party. The only information
-            that reaches us is what you deliberately type into the enquiry form and submit — covered
-            in the{" "}
+            so loading the typography makes no request to a third party. Outside the invite-only
+            proposal portal, the only personal information that reaches us directly is what you
+            deliberately type into the enquiry form and submit — covered in the{" "}
             <Link href="/privacy" style={link}>
               privacy policy
             </Link>
@@ -103,20 +110,26 @@ export default function CookiesPage() {
       <MatrixTable
         id="storage"
         eyebrow="Full inventory"
-        title="The only browser storage this site uses"
-        lede="Both items exist solely for internal staff pages. Neither is created while browsing the public site, and neither is used to identify or track anyone."
+        title="Every cookie and storage item this site uses"
+        lede="The Google Ads tag sets the first four on public pages, except for visitors in the EEA, the UK and Switzerland and browsers that send Global Privacy Control. The rest exist only on private pages: the proposal portal for invited clients, and the internal staff pages. None of those is used for advertising."
         surface="paper"
         head={["Name", "Type", "Who it applies to", "What it does"]}
         rows={STORAGE_ITEMS.map((s) => [s.name, s.kind, s.scope, s.purpose])}
       />
 
       <ProseWithRail id="control" surface="canvas">
-        <SectionHead eyebrow="Your control" title="Clearing or blocking storage" />
+        <SectionHead eyebrow="Your control" title="Turning cookies off" />
         <div style={{ marginTop: "1.5rem" }}>
           <p>
-            Because nothing is set for ordinary visitors, there is nothing you need to clear. If you
-            are a staff member using the admin pages, clearing site data for this domain will remove
-            both items listed above and sign you out of the internal pages.
+            To keep the Google Ads tag off this site entirely, turn on Global Privacy Control in
+            your browser. Some browsers, such as Brave and DuckDuckGo, send it by default; others
+            need a setting or an extension. You can also block third-party cookies in your browser,
+            or manage how Google personalises ads for you at myadcenter.google.com. Clearing site
+            data for this domain removes the _gcl_ cookies and _gcl_ls.
+          </p>
+          <p>
+            If you are an invited client or a staff member, clearing site data for this domain also
+            signs you out of the proposal portal or the internal pages.
           </p>
           <p>
             Blocking cookies for this domain entirely will not affect the public site in any way —
@@ -136,10 +149,10 @@ export default function CookiesPage() {
         <SectionHead
           eyebrow="Contact"
           title="If this ever changes"
-          lede={`If we later add analytics or any technology that stores data on your device, we will update this page before it goes live and add a consent mechanism if one is required. Questions: ${LEGAL_CONTACT}.`}
+          lede={`The Google Ads tag was added in December 2026, and this page was updated before it went live. If we add any other technology that stores data on your device, we will update this page before it goes live and add a consent mechanism if one is required. Questions: ${LEGAL_CONTACT}.`}
         />
         <p className="eyebrow" style={{ marginTop: "2rem" }}>
-          Last updated {LEGAL_UPDATED} · {LEGAL_ENTITY}
+          Last updated {POLICY_UPDATED} · {LEGAL_ENTITY}
         </p>
       </Section>
 

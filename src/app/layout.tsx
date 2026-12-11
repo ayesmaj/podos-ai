@@ -8,6 +8,7 @@ import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import GlobalEnergyLayer from "@/components/site/GlobalEnergyLayer";
 import SiteChrome from "@/components/site/SiteChrome";
 import Footer from "@/components/site/Footer";
+import GoogleAdsTag from "@/components/site/GoogleAdsTag";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/seo/jsonld";
 
 /**
@@ -91,6 +92,9 @@ export default function RootLayout({
         {/* Footer is identical on every page, so it is global. The
             homepage no longer renders its own copy. */}
         <Footer />
+        {/* Public pages only; what it does is published on /privacy and
+            /cookies (src/content/legal.ts). */}
+        <GoogleAdsTag />
       </body>
     </html>
   );

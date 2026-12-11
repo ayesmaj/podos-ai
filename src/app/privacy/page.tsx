@@ -21,7 +21,7 @@ import {
   RelatedRail,
 } from "@/components/seo/sections";
 import {
-  LEGAL_UPDATED,
+  POLICY_UPDATED,
   LEGAL_ENTITY,
   LEGAL_CONTACT,
   COLLECTED_FIELDS,
@@ -32,7 +32,7 @@ import {
 const PATH = "/privacy";
 const TITLE = "Privacy Policy | PODOS AI";
 const DESCRIPTION =
-  "What PODOS AI collects, why, who processes it, and how to have it deleted. No analytics, no advertising trackers, no third-party cookies.";
+  "What PODOS AI collects, why, who processes it, and how to have it deleted. One Google Ads tag, no analytics, and nothing from the form given to advertisers.";
 
 export const metadata = buildMetadata({ title: TITLE, description: DESCRIPTION, path: PATH });
 
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
         field="blueprint"
         title="What we collect, and"
         accent="what we don't"
-        lede={`${LEGAL_ENTITY} runs one visitor-facing form and no tracking of any kind. This page describes exactly what happens to the information you choose to send.`}
+        lede={`${LEGAL_ENTITY} runs one public enquiry form, an invite-only proposal portal for clients, and one ad tag, the Google Ads tag. This page describes what each one collects and where it goes.`}
         crumbs={
           <Breadcrumbs
             crumbs={[
@@ -68,9 +68,9 @@ export default function PrivacyPage() {
           />
         }
         stats={[
-          { value: "1", label: "Form on the whole site" },
-          { value: "0", label: "Analytics or ad trackers" },
-          { value: "0", label: "Third-party cookies" },
+          { value: "1", label: "Public enquiry form" },
+          { value: "1", label: "Ad tag (Google Ads)" },
+          { value: "0", label: "Analytics products" },
         ]}
       />
 
@@ -90,7 +90,7 @@ export default function PrivacyPage() {
               ))}
             </ul>
             <p className="eyebrow" style={{ marginTop: "2rem" }}>
-              Last updated {LEGAL_UPDATED}
+              Last updated {POLICY_UPDATED}
             </p>
           </div>
         }
@@ -98,15 +98,25 @@ export default function PrivacyPage() {
         <SectionHead eyebrow="Scope" title="What this policy covers" />
         <div style={{ marginTop: "1.5rem" }}>
           <p>
-            This policy covers <strong>www.podosai.com</strong> and the enquiry form on it. It does
+            This policy covers <strong>www.podosai.com</strong>, including its enquiry form and the
+            invite-only proposal portal. It does
             not cover any separate agreement you may later sign with {LEGAL_ENTITY}, or any document
             room or offering process, which would be governed by their own terms.
           </p>
           <p>
-            {LEGAL_ENTITY} is an early-stage company. There is no customer account system on this
-            site, nothing to log into, and no profile is built about visitors. The only way personal
-            information reaches us through this website is if you type it into the enquiry form and
-            submit it.
+            {LEGAL_ENTITY} is an early-stage company. There are no public accounts on this site.
+            Clients we invite to a proposal verify their email address with a one-time code and get
+            a 7-day session; for those proposals we record when they are opened and acted on
+            (session and view times, browser type, referring page, and the IP address used to
+            request or enter an access code) and keep the comments, choices
+            and signature a client submits. Our staff sign in to internal pages. Otherwise, personal
+            information reaches us directly only if you type it into the enquiry form and submit
+            it. Separately, the Google Ads tag sends Google information about your visit, described
+            under{" "}
+            <a href="#processors" style={link}>
+              who else receives your information
+            </a>
+            .
           </p>
         </div>
       </ProseWithRail>
@@ -115,7 +125,7 @@ export default function PrivacyPage() {
         id="what-we-collect"
         eyebrow="Collection"
         title="Every field the form sends"
-        lede="This is the complete list. Nothing else about you is captured by the page you are reading."
+        lede="This is the complete list of what the form sends. What the Google Ads tag sends to Google is listed under who else receives your information, below."
         surface="paper"
         head={["Field", "Required?", "Why it is asked"]}
         rows={COLLECTED_FIELDS.map((f) => [f.field, f.required, f.why])}
@@ -153,7 +163,7 @@ export default function PrivacyPage() {
         id="processors"
         eyebrow="Third parties"
         title="Who else receives your information"
-        lede="We use ordinary infrastructure vendors to store the enquiry and deliver the notification email. They process it on our behalf, not for their own purposes."
+        lede="We use ordinary infrastructure vendors to store enquiries and proposal records and to send email; they process it on our behalf, not for their own purposes. Google is different: the Google Ads tag sends it data directly from your browser, and Google also uses that data under its own privacy policy. A free file CDN also receives the usual request data when your browser fetches the homepage's 3D lighting file."
         surface="paper"
         head={["Provider", "Role", "What it receives"]}
         rows={PROCESSORS.map((p) => [p.name, p.role, p.data])}
@@ -165,7 +175,9 @@ export default function PrivacyPage() {
           <p>
             Enquiries are kept while the conversation is live and for as long as we may need a record
             of it. We have not set a fixed deletion schedule; if you ask us to delete your enquiry we
-            will do so, and we will confirm when it is done.
+            will do so, and we will confirm when it is done. Proposal portal records, including the
+            IP addresses kept to rate-limit access-code requests, have no fixed deletion schedule
+            either.
           </p>
           <p>
             Submissions travel over HTTPS and are stored in a hosted database configured so the
@@ -194,6 +206,14 @@ export default function PrivacyPage() {
             kinds described above regardless of where you are, without asking which law you are
             relying on.
           </p>
+          <p>
+            Advertising: the Google Ads tag never loads in a browser that sends Global Privacy
+            Control, so nothing about your visit goes to Google. Visitors in the EEA, the UK and
+            Switzerland get no ad cookies at all. You can also manage how Google personalises ads
+            for you at myadcenter.google.com. Under California law, letting Google collect visit
+            data for advertising may count as selling or sharing personal information; turning on
+            Global Privacy Control opts you out of that here, and the site honours it automatically.
+          </p>
         </div>
       </ProseWithRail>
 
@@ -208,10 +228,10 @@ export default function PrivacyPage() {
         <SectionHead
           eyebrow="Contact"
           title="Questions about this policy"
-          lede={`Write to ${LEGAL_CONTACT}. If we change this policy we will update the date on this page; material changes will say what changed.`}
+          lede={`Write to ${LEGAL_CONTACT}. If we change this policy we will update the date on this page; material changes will say what changed. Changed 2026-12-09: we added the Google Ads tag (until then this site ran no ad or analytics tags and set no cookies for visitors), and this page now also describes the invite-only proposal portal and the 3D lighting file's CDN.`}
         />
         <p className="eyebrow" style={{ marginTop: "2rem" }}>
-          Last updated {LEGAL_UPDATED} · {LEGAL_ENTITY}
+          Last updated {POLICY_UPDATED} · {LEGAL_ENTITY}
         </p>
       </Section>
 
