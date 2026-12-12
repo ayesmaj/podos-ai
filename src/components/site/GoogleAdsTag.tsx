@@ -28,6 +28,13 @@
 
 import { CHROMELESS_PREFIXES } from "@/lib/site/chromeless";
 
+declare global {
+  interface Window {
+    /** Defined by the loader below on public pages; undefined wherever the tag never loads. */
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
 const GOOGLE_ADS_ID = "AW-18408920292";
 
 /** The EEA (EU + Iceland, Liechtenstein, Norway), the UK and Switzerland: ad cookies need opt-in consent there. */

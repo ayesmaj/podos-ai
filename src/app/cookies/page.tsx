@@ -89,9 +89,9 @@ export default function CookiesPage() {
             in particular, requires opt-in consent before ad cookies are set. This site does not
             ask, so visitors there get no ad cookies at all. If their device uses a time zone there,
             the Google Ads tag does not load. If it does not, the tag loads without cookies, and
-            Google still receives the page address, the page they came from, their browser details
-            and, as with any web request, their IP address. A browser that sends Global Privacy
-            Control never loads the tag, wherever it is. Most other visitors get the Google Ads tag
+            Google still receives the page address, the page they came from, their browser details,
+            whether they sent the enquiry form and, as with any web request, their IP address. A
+            browser that sends Global Privacy Control never loads the tag, wherever it is. Most other visitors get the Google Ads tag
             and its cookies, which you can turn off at any time, as described below.
           </p>
           <p>

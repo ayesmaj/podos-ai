@@ -19,9 +19,15 @@
  *   - src/components/site/GoogleAdsTag.tsx    (the one ad tag: public pages
  *     only; never loaded under Global Privacy Control or on an EEA/UK/CH time
  *     zone; ad cookies denied by Google's geolocation in the EEA/UK/CH)
+ *   - src/components/invest/InvestorAccessFlow.tsx (the enquiry form: after a
+ *     successful submit it sends the Google Ads conversion "PODOS enquiry
+ *     form", which carries none of the form's fields)
  *
- * The Google Ads account matters too: turning on "enhanced conversions" there
- * makes the Google tag read form fields, which the rows below say it never does.
+ * The Google Ads account matters too. Turning on enhanced conversions there
+ * (account-wide or on the "PODOS enquiry form" action), or the Google tag's
+ * "user-provided data" setting, lets the tag pick up the email address the
+ * review and done screens show when the conversion fires. The rows below say
+ * that never happens, so all of them stay off.
  *
  * If any of those change, update this file FIRST — the three pages read
  * from it, so a code change that is not reflected here becomes a false
@@ -32,7 +38,7 @@
  */
 
 /** Date /privacy and /cookies were last checked against the code. */
-export const POLICY_UPDATED = "2026-12-09";
+export const POLICY_UPDATED = "2026-12-12";
 
 /**
  * Date /terms last changed — /terms only. It stays apart from POLICY_UPDATED
@@ -82,8 +88,8 @@ export const PROCESSORS: {
   },
   {
     name: "Google (Google Ads)",
-    role: "Measures how our Google ads perform and adds visitors to our remarketing lists, so Google can show them our ads on other sites and apps. Google also uses this data under its own privacy policy.",
-    data: "Collected directly from your browser by the Google Ads tag when it runs on a public page: the page address, its title and the page you came from; your IP address; browser and device details (browser version, device model, operating-system version, screen size); ad-click identifiers; and the Google ad cookies listed on the cookie policy. Never anything you type into the enquiry form or the proposal portal.",
+    role: "Measures how our Google ads perform, including which ads lead to an enquiry, and uses the signal that an enquiry was sent (never what was in it) to decide who sees our ads. Adds visitors to our remarketing lists, including a list of people who sent an enquiry, so Google can show them our ads on other sites and apps. Google also uses this data under its own privacy policy.",
+    data: "Collected directly from your browser by the Google Ads tag when it runs on a public page: the page address, its title and the page you came from; your IP address; browser and device details (browser version, device model, operating-system version, screen size); ad-click identifiers; and the Google ad cookies listed on the cookie policy. When you send the enquiry form, the tag also tells Google that an enquiry was sent. Never anything you type into the enquiry form or the proposal portal.",
   },
   {
     name: "raw.githack.com",
@@ -127,7 +133,7 @@ export const STORAGE_ITEMS: {
   },
   {
     name: "Google's ad cookies",
-    kind: "Cookies on Google's own domains (google.com, doubleclick.net, googleadservices.com), such as IDE, NID, DSID, test_cookie and ar_debug",
+    kind: "Cookies on Google's own domains (google.com, doubleclick.net, googleadservices.com), such as NID, ar_debug, GCL_AW_P, GCL_AU_P and Conversion",
     scope: GOOGLE_ADS_SCOPE,
     purpose:
       "Google reads and sets these to measure our ads and to show them to people who visited this site. Google lists them and their lifetimes at business.safety.google/adscookies, and you can manage them at myadcenter.google.com.",

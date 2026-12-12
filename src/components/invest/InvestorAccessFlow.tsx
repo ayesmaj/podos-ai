@@ -21,6 +21,9 @@ type Step = "amount" | "details" | "review" | "done";
 
 const STEP_INDEX: Record<Step, number> = { amount: 0, details: 1, review: 2, done: 3 };
 
+/** Google Ads conversion action "PODOS enquiry form". What it sends is published in legal.ts. */
+const ENQUIRY_CONVERSION = "AW-18408920292/eLz3CJzuk8sdEOSph8pE";
+
 export default function InvestorAccessFlow() {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("amount");
@@ -93,6 +96,9 @@ export default function InvestorAccessFlow() {
         return;
       }
       setStep("done");
+      // Tell Google Ads an enquiry was sent: Google's fixed snippet values, never a form field.
+      // window.gtag is undefined wherever the tag never loads (GPC, EEA/UK/CH time zones).
+      window.gtag?.("event", "conversion", { send_to: ENQUIRY_CONVERSION, value: 1.0, currency: "USD" });
     } catch {
       setError("Network error — please try again.");
     } finally {

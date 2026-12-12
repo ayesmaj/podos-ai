@@ -32,7 +32,7 @@ import {
 const PATH = "/privacy";
 const TITLE = "Privacy Policy | PODOS AI";
 const DESCRIPTION =
-  "What PODOS AI collects, why, who processes it, and how to have it deleted. One Google Ads tag, no analytics, and nothing from the form given to advertisers.";
+  "What PODOS AI collects, why, who processes it, and how to have it deleted. One Google Ads tag, no analytics, and nothing you type into the form given to advertisers.";
 
 export const metadata = buildMetadata({ title: TITLE, description: DESCRIPTION, path: PATH });
 
@@ -111,8 +111,8 @@ export default function PrivacyPage() {
             request or enter an access code) and keep the comments, choices
             and signature a client submits. Our staff sign in to internal pages. Otherwise, personal
             information reaches us directly only if you type it into the enquiry form and submit
-            it. Separately, the Google Ads tag sends Google information about your visit, described
-            under{" "}
+            it. Separately, the Google Ads tag sends Google information about your visit, including
+            whether you sent the enquiry form, described under{" "}
             <a href="#processors" style={link}>
               who else receives your information
             </a>
@@ -132,13 +132,21 @@ export default function PrivacyPage() {
       />
 
       <ProseWithRail id="why" surface="canvas">
-        <SectionHead eyebrow="Purpose" title="Why we collect it, and the only thing we do with it" />
+        <SectionHead eyebrow="Purpose" title="Why we collect it, and what we do with it" />
         <div style={{ marginTop: "1.5rem" }}>
           <p>
             We use what you submit to reply to your enquiry and to keep an internal record of who
-            contacted us and when. That is the entire purpose. We do not use it to build advertising
-            audiences, we do not enrich it against data brokers, and we do not sell, rent, or share
-            it with anyone for their own marketing.
+            contacted us and when. That is the entire purpose of your answers: we do not put them
+            into advertising audiences, we do not enrich them against data brokers, and we do not
+            sell, rent, or share them with anyone for their own marketing. Sending the form itself is
+            different: the Google Ads tag tells Google that an enquiry was sent from your browser.
+            That signal carries none of your answers, just a fixed value of 1 US dollar plus the
+            visit details every request from the tag carries, listed under{" "}
+            <a href="#processors" style={link}>
+              who else receives your information
+            </a>
+            . Google uses it to show us which of our ads bring enquiries, to decide who sees our ads,
+            and to add your browser to a remarketing list of people who enquired.
           </p>
           <p>
             The accredited-investor question is self-declared. We do not verify your answer, and
@@ -199,6 +207,9 @@ export default function PrivacyPage() {
             and ask us to send you a copy of what we hold about you, correct something that is wrong,
             or delete it entirely. Please write from the address you used on the form so we can match
             the record without asking you for more personal information than we already have.
+            Deleting your enquiry here does not remove what the Google Ads tag already sent to
+            Google, including the signal that you sent the form; Google keeps that under its own
+            policy.
           </p>
           <p>
             Depending on where you live, local law may give you additional rights — for example under
@@ -228,7 +239,7 @@ export default function PrivacyPage() {
         <SectionHead
           eyebrow="Contact"
           title="Questions about this policy"
-          lede={`Write to ${LEGAL_CONTACT}. If we change this policy we will update the date on this page; material changes will say what changed. Changed 2026-12-09: we added the Google Ads tag (until then this site ran no ad or analytics tags and set no cookies for visitors), and this page now also describes the invite-only proposal portal and the 3D lighting file's CDN.`}
+          lede={`Write to ${LEGAL_CONTACT}. If we change this policy we will update the date on this page; material changes will say what changed. Changed 2026-12-12: when you send the enquiry form, the Google Ads tag now tells Google that an enquiry was sent (never your answers). Google uses that to report which ads bring enquiries, to decide who sees our ads, and to add the browser to a remarketing list of people who enquired. Changed 2026-12-10: we added the Google Ads tag (until then this site ran no ad or analytics tags and set no cookies for visitors), and this page now also describes the invite-only proposal portal and the 3D lighting file's CDN.`}
         />
         <p className="eyebrow" style={{ marginTop: "2rem" }}>
           Last updated {POLICY_UPDATED} · {LEGAL_ENTITY}
