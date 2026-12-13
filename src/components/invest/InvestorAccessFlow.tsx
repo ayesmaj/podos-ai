@@ -227,7 +227,7 @@ export default function InvestorAccessFlow() {
               <div className="mt-7 space-y-4">
                 <div>
                   <label style={labelStyle} htmlFor="ia-name">Full name</label>
-                  <input id="ia-name" style={inputStyle} className="mt-1.5" value={fullName}
+                  <input id="ia-name" style={inputStyle} className="mt-1.5" value={fullName} maxLength={120}
                     onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
                 </div>
                 <div>

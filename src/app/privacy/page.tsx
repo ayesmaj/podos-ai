@@ -110,8 +110,9 @@ export default function PrivacyPage() {
             (session and view times, browser type, referring page, and the IP address used to
             request or enter an access code) and keep the comments, choices
             and signature a client submits. Our staff sign in to internal pages. Otherwise, personal
-            information reaches us directly only if you type it into the enquiry form and submit
-            it. Separately, the Google Ads tag sends Google information about your visit, including
+            information reaches us directly only when you submit the enquiry form: what you typed
+            into it, plus your IP address, which is used only to limit repeated submissions.
+            Separately, the Google Ads tag sends Google information about your visit, including
             whether you sent the enquiry form, described under{" "}
             <a href="#processors" style={link}>
               who else receives your information
@@ -125,7 +126,7 @@ export default function PrivacyPage() {
         id="what-we-collect"
         eyebrow="Collection"
         title="Every field the form sends"
-        lede="This is the complete list of what the form sends. What the Google Ads tag sends to Google is listed under who else receives your information, below."
+        lede="These are all the fields the form sends, apart from an always-empty anti-spam field explained under why we collect it. Like any web request, a submission also carries your IP address, used only to limit repeated submissions. The acknowledgment box on the last step is never sent. What the Google Ads tag sends to Google is listed under who else receives your information, below."
         surface="paper"
         head={["Field", "Required?", "Why it is asked"]}
         rows={COLLECTED_FIELDS.map((f) => [f.field, f.required, f.why])}
@@ -160,9 +161,15 @@ export default function PrivacyPage() {
             explain that boundary in full.
           </p>
           <p>
-            The form also contains a hidden field that real people never see. If it arrives filled
-            in, the submission is discarded as automated spam. This is the only automated decision
-            the form makes, and it has no effect on a genuine submission.
+            Each submission also carries an anti-spam field that the form always leaves empty. If it
+            arrives filled in, the submission is discarded as automated spam, which never happens to
+            a genuine submission. More than five submissions within a minute from the same IP
+            address may also be refused with an error; for that limit the server keeps your IP
+            address only in its working memory, never with your enquiry, until it restarts. The
+            server also checks that your name, email address and amount are filled in and valid
+            before it accepts an enquiry. Beyond these checks, nothing about you is decided
+            automatically from your answers; what Google does with the signal that you sent the
+            form is described at the start of this section.
           </p>
         </div>
       </ProseWithRail>
@@ -239,7 +246,7 @@ export default function PrivacyPage() {
         <SectionHead
           eyebrow="Contact"
           title="Questions about this policy"
-          lede={`Write to ${LEGAL_CONTACT}. If we change this policy we will update the date on this page; material changes will say what changed. Changed 2026-12-12: when you send the enquiry form, the Google Ads tag now tells Google that an enquiry was sent (never your answers). Google uses that to report which ads bring enquiries, to decide who sees our ads, and to add the browser to a remarketing list of people who enquired. Changed 2026-12-10: we added the Google Ads tag (until then this site ran no ad or analytics tags and set no cookies for visitors), and this page now also describes the invite-only proposal portal and the 3D lighting file's CDN.`}
+          lede={`Write to ${LEGAL_CONTACT}. If we change this policy we will update the date on this page; material changes will say what changed. Changed 2026-12-12: when you send the enquiry form, the Google Ads tag now tells Google that an enquiry was sent (never your answers). Google uses that to report which ads bring enquiries, to decide who sees our ads, and to add the browser to a remarketing list of people who enquired. We also corrected the list of form fields (there is no message field) and the description of the form's spam checks, including the limit on repeated submissions from one IP address. Changed 2026-12-10: we added the Google Ads tag (until then this site ran no ad or analytics tags and set no cookies for visitors), and this page now also describes the invite-only proposal portal and the 3D lighting file's CDN.`}
         />
         <p className="eyebrow" style={{ marginTop: "2rem" }}>
           Last updated {POLICY_UPDATED} · {LEGAL_ENTITY}

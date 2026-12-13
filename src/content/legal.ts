@@ -50,19 +50,25 @@ export const LEGAL_UPDATED = "2026-09-01";
 export const LEGAL_ENTITY = "PODOS AI";
 export const LEGAL_CONTACT = "info@podosai.com";
 
-/** Every field the investor-interest form sends to the server. */
+/**
+ * Every field the investor-interest form sends, shown as the table on /privacy.
+ * The form also sends `company: ""`, the anti-spam field (never filled in by
+ * the form, never stored); the route silently drops a submission that fills
+ * it. The acknowledgment tick box is checked in the browser and never sent.
+ * scripts/check-investor-interest.mts fails if the route starts storing a
+ * column beyond these fields (plus the fixed "invest-page" source label).
+ */
 export const COLLECTED_FIELDS: {
   field: string;
   required: string;
   why: string;
 }[] = [
   { field: "Full name", required: "Required", why: "To know who the enquiry is from." },
-  { field: "Email address", required: "Required", why: "The only channel used to reply." },
-  { field: "Phone number", required: "Optional", why: "Used only if you supply it and ask to be called." },
+  { field: "Email address", required: "Required", why: "How we reply to you." },
+  { field: "Phone number", required: "Optional", why: "So we can call you, but only if you ask us to, for example when you reply to our email." },
   { field: "Indicated amount", required: "Required", why: "To understand the scale of the enquiry. It is not a commitment." },
   { field: "Individual or entity", required: "Required", why: "To route the enquiry correctly." },
   { field: "Accredited-investor answer", required: "Required", why: "Self-declared. We do not verify it and it grants no status." },
-  { field: "Message", required: "Optional", why: "Free text you choose to send." },
 ];
 
 /** Third parties that receive data, and what each one gets. */

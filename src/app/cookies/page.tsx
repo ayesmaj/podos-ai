@@ -98,7 +98,8 @@ export default function CookiesPage() {
             Fonts are self-hosted and served from this domain rather than fetched from Google Fonts,
             so loading the typography makes no request to a third party. Outside the invite-only
             proposal portal, the only personal information that reaches us directly is what you
-            deliberately type into the enquiry form and submit — covered in the{" "}
+            deliberately type into the enquiry form and submit, plus the IP address it comes from,
+            used only to limit repeated submissions — covered in the{" "}
             <Link href="/privacy" style={link}>
               privacy policy
             </Link>

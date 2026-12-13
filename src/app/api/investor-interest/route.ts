@@ -8,16 +8,22 @@
  * RLS-locked to INSERT-only for the anon role, and the key stays
  * server-side. Env: PODOS_SUPABASE_URL, PODOS_SUPABASE_ANON_KEY.
  *
- * Notification: when RESEND_API_KEY is set, each recorded submission is
- * also emailed to info@podosai.com (NOTIFY_EMAIL to override). Email is
- * best-effort — a mail failure never loses the lead, the DB row is the
- * source of truth.
+ * Notification: every submission is also emailed to info@podosai.com
+ * (NOTIFY_EMAIL to override), via Resend when RESEND_API_KEY is set and
+ * FormSubmit otherwise. Each copy is the other's backstop: a failed or
+ * timed-out insert still emails the lead (flagged), and the visitor sees
+ * an error only when both fail. Self-check: scripts/check-investor-interest.mts
  */
 
 import { NextRequest, NextResponse } from "next/server";
 
 const MIN = 1_000;
 const MAX = 250_000;
+
+/* Worst case is a 10 s insert timeout plus a 10 s email timeout. Set the
+ * limit explicitly so a shorter platform default can never cut off the
+ * email backstop mid-send. */
+export const maxDuration = 30;
 
 /* ponytail: in-memory per-IP throttle — resets on redeploy, good enough
  * to blunt casual spam; upgrade to Upstash/KV if abuse ever shows up. */
@@ -54,7 +60,6 @@ export async function POST(req: NextRequest) {
     amountUsd?: number;
     investorType?: string;
     accredited?: string;
-    message?: string;
     /** honeypot — humans never fill this */
     company?: string;
   };
@@ -83,8 +88,12 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // A network failure, or no answer within 10 s, makes fetch throw instead of
+  // returning a status. Treat that like any other storage failure, so the
+  // email backstop below still runs and the lead is kept.
   const res = await fetch(`${url}/rest/v1/investor_interest`, {
     method: "POST",
+    signal: AbortSignal.timeout(10_000),
     headers: {
       apikey: key,
       Authorization: `Bearer ${key}`,
@@ -98,13 +107,15 @@ export async function POST(req: NextRequest) {
       amount_usd: amount,
       investor_type: ["individual", "entity"].includes(body.investorType ?? "") ? body.investorType : "individual",
       accredited: ["yes", "no", "unsure"].includes(body.accredited ?? "") ? body.accredited : "unsure",
-      message: body.message?.trim().slice(0, 2000) || null,
       source: "invest-page",
     }),
+  }).catch((e: unknown) => {
+    console.error("investor-interest insert threw:", e);
+    return null;
   });
 
-  const stored = res.ok;
-  if (!stored) {
+  const stored = !!res?.ok;
+  if (res && !stored) {
     const detail = await res.text().catch(() => "");
     // Most likely cause: the free-tier Supabase project auto-paused after
     // inactivity, which previously returned 502 here and DROPPED the lead
@@ -122,7 +133,8 @@ export async function POST(req: NextRequest) {
     amount,
     investorType: body.investorType,
     accredited: body.accredited,
-    storageFailed: !stored,
+    // No response at all (thrown or timed out): the row may exist after all.
+    storage: stored ? "ok" : res ? "failed" : "unconfirmed",
   });
 
   if (!stored && !notified) {
@@ -148,15 +160,20 @@ async function notifyTeam(lead: {
   amount: number;
   investorType?: string;
   accredited?: string;
-  storageFailed?: boolean;
+  storage: "ok" | "failed" | "unconfirmed";
 }): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.NOTIFY_EMAIL ?? "info@podosai.com";
-  const alert = lead.storageFailed ? "[DB WRITE FAILED — SAVE THIS LEAD MANUALLY] " : "";
+  const alert = {
+    ok: "",
+    failed: "[DB WRITE FAILED — SAVE THIS LEAD MANUALLY] ",
+    unconfirmed: "[DB WRITE NOT CONFIRMED — CHECK SUPABASE BEFORE SAVING THIS LEAD] ",
+  }[lead.storage];
   if (!key) {
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${to}`, {
         method: "POST",
+        signal: AbortSignal.timeout(10_000), // a stalled mail relay must not hang the visitor for minutes
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
@@ -193,6 +210,7 @@ async function notifyTeam(lead: {
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      signal: AbortSignal.timeout(10_000),
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: process.env.NOTIFY_FROM ?? "PODOS Invest <onboarding@resend.dev>",
